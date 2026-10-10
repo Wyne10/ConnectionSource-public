@@ -40,6 +40,7 @@ public class HikariConnectionPool implements ConnectionPool<HikariDataSource> {
         dataSource.setJdbcUrl(url);
         dataSource.setUsername(username);
         dataSource.setPassword(password);
+        dataSource.setAutoCommit(false);
         configurator.accept(dataSource);
     }
 

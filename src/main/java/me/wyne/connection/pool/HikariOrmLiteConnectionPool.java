@@ -43,6 +43,7 @@ public class HikariOrmLiteConnectionPool implements ConnectionPool<ConnectionSou
         dataSource.setJdbcUrl(url);
         dataSource.setUsername(username);
         dataSource.setPassword(password);
+        dataSource.setAutoCommit(false);
         configurator.accept(dataSource);
         connectionSource = new DataSourceConnectionSource(dataSource, url);
     }
