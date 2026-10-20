@@ -34,7 +34,7 @@ public class ConnectionProvider implements me.wyne.connection.api.ConnectionProv
         if (connectionPool != null)
             close();
         try {
-            this.connectionPool = new HikariOrmLiteConnectionPool(config.getJdbcUrl(), config.getUsername(), config.getPassword());
+            this.connectionPool = new HikariOrmLiteConnectionPool(config.getJdbcUrl(), config.getUsername(), config.getPassword(), config.isAutoCommit());
         } catch (SQLException e) {
             this.connectionPool = null;
             plugin.getLog().error("An exception occurred trying to establish data source connection with {}", config.getJdbcUrl(), e);

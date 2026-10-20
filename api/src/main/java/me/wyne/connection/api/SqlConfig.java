@@ -14,6 +14,12 @@ public interface SqlConfig {
     String getPassword();
 
     /**
+     * @return whether pooled connections are handed out with autocommit on; when {@code false},
+     * a plugin taking a raw {@link java.sql.Connection} must commit or roll back itself
+     */
+    boolean isAutoCommit();
+
+    /**
      * @return whether a JDBC URL and username are both set, making {@link #getJdbcUrl()} usable to open connections
      */
     boolean isConfigured();

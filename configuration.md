@@ -22,15 +22,18 @@ sql:
   jdbcUrl: 'jdbc:mysql://localhost:3306/test'
   username: ''
   password: ''
+  # Hand out connections with autocommit on, leave off to make plugins commit their own transactions
+  autoCommit: false
 ```
 
-| Key            | What it does                                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `logLevel`     | Threshold for the plugin's own logging. `DEBUG` and `TRACE` are for diagnosing a connection that refuses to open. |
-| `sql.driver`   | Which JDBC driver to download and register. See [Drivers](configuration.md#drivers).                              |
-| `sql.jdbcUrl`  | The JDBC URL of your database, including host, port, and database name.                                           |
-| `sql.username` | Database user.                                                                                                    |
-| `sql.password` | Password for that user. May be empty.                                                                             |
+| Key              | What it does                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `logLevel`       | Threshold for the plugin's own logging. `DEBUG` and `TRACE` are for diagnosing a connection that refuses to open. |
+| `sql.driver`     | Which JDBC driver to download and register. See [Drivers](configuration.md#drivers).                              |
+| `sql.jdbcUrl`    | The JDBC URL of your database, including host, port, and database name.                                           |
+| `sql.username`   | Database user.                                                                                                    |
+| `sql.password`   | Password for that user. May be empty.                                                                             |
+| `sql.autoCommit` | Whether pooled connections arrive with autocommit on. See [Autocommit](configuration.md#autocommit).              |
 
 ## A worked example
 
@@ -47,6 +50,21 @@ sql:
 Apply it with `/connection reload confirm`, or by restarting the server.
 
 ConnectionSource logs through the server's own logger, so its output goes to the console and `logs/latest.log` behind a `[ConnectionSource]` prefix. It keeps no log files of its own.
+
+## Autocommit
+
+`sql.autoCommit` is the autocommit mode HikariCP hands pooled connections out in. A plugin may still call `setAutoCommit()` on a connection it holds—Hikari restores this setting when the connection goes back to the pool.
+
+With the default `false`, whoever takes a connection owns the transaction on it and has to commit:
+
+* **Raw JDBC** (`pool.getConnection()`): call `commit()` before closing the connection. Hikari rolls an uncommitted connection back as it returns to the pool, so uncommitted writes are lost silently—only a `DEBUG` log line records it.
+* **ORMLite DAOs**: ORMLite doesn't commit for you either. Writes have to go through `TransactionManager.callInTransaction(source, ...)`, which commits at the end of the callable. A bare `dao.create(...)` is rolled back when ORMLite releases the connection.
+
+Set it to `true` when the plugins on your server expect every statement to commit by itself—which is what plugins written against ConnectionSource 2.0.0 and earlier assume, and what JDBC does by default.
+
+{% hint style="warning" %}
+The setting is server-wide and every plugin shares the pool, so it changes the contract all of them were written against. If a plugin writes without committing, `false` loses those writes without an error.
+{% endhint %}
 
 ## Drivers
 

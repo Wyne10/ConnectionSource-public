@@ -22,6 +22,9 @@ public class SqlConfig implements me.wyne.connection.api.SqlConfig {
     @ConfigEntry(section = "SQL")
     private String username = "", password = "";
 
+    @ConfigEntry(section = "SQL", comment = "Hand out connections with autocommit on, leave off to make plugins commit their own transactions")
+    private boolean autoCommit = false;
+
     private final ConnectionSource plugin;
 
     @Inject

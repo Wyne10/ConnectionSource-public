@@ -61,6 +61,17 @@ Dao<PlayerEntity, UUID> dao = DaoManager.createDao(source, PlayerEntity.class);
 dao.createOrUpdate(new PlayerEntity(player.getUniqueId(), 42));
 ```
 
+ORMLite never commits on its own, and [`sql.autoCommit`](configuration.md#autocommit) is `false` by default, so run writes inside a transaction—otherwise they're rolled back when ORMLite hands the connection back:
+
+```java
+TransactionManager.callInTransaction(source, () -> {
+    dao.createOrUpdate(new PlayerEntity(player.getUniqueId(), 42));
+    return null;
+});
+```
+
+Reads need no transaction either way.
+
 ### With raw JDBC
 
 `getConnection()` takes a connection from the Hikari pool. It's yours to close, and closing it returns it to the pool rather than shutting anything down:
@@ -75,6 +86,21 @@ try (Connection connection = pool.getConnection();
     // ...
 }
 ```
+
+Autocommit is off by default—[`sql.autoCommit`](configuration.md#autocommit) in the server's config decides it—so a connection you write through is inside a transaction you own:
+
+```java
+try (Connection connection = pool.getConnection()) {
+    try (PreparedStatement statement = connection.prepareStatement(
+            "UPDATE accounts SET balance = ? WHERE uuid = ?")) {
+        // ...
+        statement.executeUpdate();
+    }
+    connection.commit();
+}
+```
+
+Hikari rolls back a connection that returns to the pool uncommitted, so a missing `commit()` costs you the write and logs nothing above `DEBUG`. The call throws if the server has autocommit on, so either commit behind `provider.getConfig().isAutoCommit()`, or call `connection.setAutoCommit(false)` yourself and commit unconditionally—Hikari restores the pool's own setting when the connection is returned, so that affects nobody else.
 
 ### With Guice
 
@@ -139,4 +165,5 @@ Beyond that, keep database work off the main thread—a pooled connection is sti
 ```java
 SqlConfig config = provider.getConfig();
 boolean sqlite = config.getJdbcUrl().startsWith("jdbc:sqlite:");
+boolean autoCommit = config.isAutoCommit();
 ```
