@@ -1,5 +1,7 @@
 package me.wyne.connection.api;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Exposes the plugin's configured JDBC connection settings.
  */
@@ -8,10 +10,10 @@ public interface SqlConfig {
     /**
      * @return the configured JDBC driver library name (e.g. {@code MYSQL}, {@code SQLITE}, {@code NONE})
      */
-    String getDriver();
-    String getJdbcUrl();
-    String getUsername();
-    String getPassword();
+    @Nullable String getDriver();
+    @Nullable String getJdbcUrl();
+    @Nullable String getUsername();
+    @Nullable String getPassword();
 
     /**
      * @return whether pooled connections are handed out with autocommit on; when {@code false},

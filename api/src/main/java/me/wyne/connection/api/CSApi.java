@@ -1,5 +1,8 @@
 package me.wyne.connection.api;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Static access point for the ConnectionSource plugin's {@link ConnectionProvider}.
  * <p>
@@ -8,16 +11,16 @@ package me.wyne.connection.api;
  * (possibly {@code null}) until after ConnectionSource has finished enabling.
  */
 public final class CSApi {
-    private static ConnectionProvider provider;
+    private static @Nullable ConnectionProvider provider;
 
-    public static void setProvider(ConnectionProvider provider) {
+    public static void setProvider(@NotNull ConnectionProvider provider) {
         CSApi.provider = provider;
     }
 
     /**
      * @return the active {@link ConnectionProvider}, or {@code null} if ConnectionSource has not enabled yet
      */
-    public static ConnectionProvider getProvider() {
+    public static @Nullable ConnectionProvider getProvider() {
         return provider;
     }
 }

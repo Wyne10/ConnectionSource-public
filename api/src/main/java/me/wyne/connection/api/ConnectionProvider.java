@@ -1,6 +1,8 @@
 package me.wyne.connection.api;
 
 import com.j256.ormlite.support.ConnectionSource;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Owns the plugin's SQL {@link ConnectionPool}, backed by an ORMLite {@link ConnectionSource}.
@@ -14,8 +16,8 @@ public interface ConnectionProvider extends AutoCloseable {
      * @return the current connection pool, or {@code null} if the pool has not been established
      * (e.g. {@link SqlConfig#isConfigured()} is {@code false} or pool creation failed)
      */
-    ConnectionPool<ConnectionSource> getConnectionPool();
-    SqlConfig getConfig();
+    @Nullable ConnectionPool<ConnectionSource> getConnectionPool();
+    @NotNull SqlConfig getConfig();
 
     /**
      * Closes the current connection pool, if any, and opens a new one from the current
