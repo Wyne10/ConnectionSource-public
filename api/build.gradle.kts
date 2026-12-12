@@ -9,6 +9,7 @@ repositories {
 
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
+    compileOnlyApi(libs.hikari)
     compileOnlyApi(libs.ormLiteJdbc)
 }
 
